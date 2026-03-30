@@ -1,0 +1,152 @@
+/**
+ * DocumentCard - CSS Styles
+ */
+
+.document-card {
+  position: relative;
+  background: white;
+  border-radius: 24px;
+  border: 1px solid #e2e8f0;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.document-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 25px 30px -10px rgba(0, 0, 0, 0.08);
+  border-color: #3b82f6;
+}
+
+.document-card__thumbnail {
+  width: 100%;
+  height: 176px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.document-card__icon {
+  font-size: 48px;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.document-card__tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: white;
+  color: #ea580c;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 6px 12px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  z-index: 1;
+}
+
+.document-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.document-card__title {
+  font-size: 14px;
+  font-weight: 900;
+  color: #1b254b;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.document-card__description {
+  font-size: 12px;
+  color: #9ca3af;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.document-card__meta {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  font-size: 11px;
+  color: #9ca3af;
+  padding: 8px 0;
+  border-top: 1px solid #f0f0f0;
+  border-bottom: 1px solid #f0f0f0;
+  flex-wrap: wrap;
+}
+
+.document-card__stats {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  color: #9ca3af;
+  font-weight: 900;
+}
+
+.document-card__stats span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.document-card__footer {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.badge {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 12px;
+  text-transform: uppercase;
+}
+
+.badge--secondary {
+  background: #f4f7fe;
+  color: #9ca3af;
+}
+
+.document-card__download {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.document-card__download:hover {
+  background: #2563eb;
+  transform: scale(1.1);
+}
+
+.document-card__download:active {
+  transform: scale(0.95);
+}

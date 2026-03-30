@@ -1,0 +1,216 @@
+.appearance-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(15, 23, 42, 0.36);
+  backdrop-filter: blur(6px);
+}
+
+.appearance-panel {
+  width: min(520px, 100vw);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px;
+  background: var(--panel-surface);
+  color: var(--text-primary);
+  box-shadow: -24px 0 80px rgba(15, 23, 42, 0.16);
+  overflow-y: auto;
+}
+
+.appearance-panel__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.appearance-panel__eyebrow {
+  margin: 0;
+  color: var(--accent-color);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.appearance-panel__title {
+  margin: 8px 0 0;
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.appearance-panel__description {
+  margin: 10px 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.appearance-close {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-color);
+  border-radius: var(--radius-input);
+  background: var(--soft-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.appearance-preview {
+  padding: 4px 0;
+}
+
+.appearance-preview__card {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line-color);
+  background:
+    radial-gradient(circle at top right, rgba(249, 115, 22, 0.16), transparent 34%),
+    linear-gradient(180deg, var(--card-bg), var(--soft-surface));
+  padding: 24px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+}
+
+.appearance-preview__label {
+  margin: 0;
+  color: var(--accent-color);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.appearance-preview__title {
+  margin: 10px 0 0;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.appearance-preview__text {
+  margin: 10px 0 0;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.appearance-preview__actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.appearance-preview__primary,
+.appearance-preview__secondary,
+.appearance-footer__primary,
+.appearance-footer__secondary {
+  border: none;
+  border-radius: var(--radius-input);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.appearance-preview__primary,
+.appearance-footer__primary {
+  background: var(--accent-color);
+  color: #fff;
+}
+
+.appearance-preview__secondary,
+.appearance-footer__secondary {
+  background: var(--soft-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--line-color);
+}
+
+.appearance-panel__content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.appearance-group {
+  border: 1px solid var(--line-color);
+  border-radius: var(--radius-card);
+  background: var(--card-bg);
+  padding: 20px;
+}
+
+.appearance-group__header {
+  margin-bottom: 16px;
+}
+
+.appearance-group__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.appearance-group__description {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.appearance-options {
+  display: grid;
+  gap: 12px;
+}
+
+.appearance-option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--line-color);
+  border-radius: var(--radius-input);
+  background: var(--soft-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.appearance-option:hover {
+  transform: translateY(-1px);
+  border-color: rgba(249, 115, 22, 0.35);
+}
+
+.appearance-option.is-active {
+  border-color: var(--accent-color);
+  background: var(--active-surface);
+}
+
+.appearance-option__label {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.appearance-option__description {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.appearance-panel__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .appearance-panel {
+    padding: 20px 16px 24px;
+  }
+
+  .appearance-panel__footer,
+  .appearance-preview__actions {
+    flex-direction: column;
+  }
+}

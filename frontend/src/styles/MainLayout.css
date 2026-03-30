@@ -1,0 +1,230 @@
+/**
+ * MainLayout - CSS Styles
+ * 📌 Layout chung cho tất cả các page
+ */
+
+.main-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--app-bg-start), var(--app-bg-end));
+}
+
+.main-layout__body {
+  display: flex;
+  flex: 1;
+  position: relative;
+}
+
+.main-layout__main {
+  flex: 1;
+  margin-left: 248px;
+  margin-top: 104px;
+  padding: 32px 40px 40px;
+  overflow-y: auto;
+  background: transparent;
+}
+
+@media (max-width: 768px) {
+  .main-layout__main {
+    margin-left: 0;
+    margin-top: 104px;
+    padding: 20px;
+  }
+}
+
+/* Page Container */
+.page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Page Header */
+.page-header {
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  padding: 40px;
+  border: 1px solid var(--line-color);
+  box-shadow: 0 4px 16px var(--shadow-color);
+}
+
+.page-header__title {
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--text-primary);
+  margin: 0 0 8px 0;
+  letter-spacing: -0.5px;
+}
+
+.page-header__subtitle {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+.page-header__description {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+/* Page Section */
+.page-section {
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  padding: 32px;
+  border: 1px solid var(--line-color);
+  box-shadow: 0 4px 16px var(--shadow-color);
+}
+
+.page-section__title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 24px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-section__title i {
+  color: #f97316;
+  font-size: 20px;
+}
+
+.page-section__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Grid Layouts */
+.grid-2col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.grid-3col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .grid-2col,
+  .grid-3col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Button Styles */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+html[data-button-size="sm"] .btn {
+  padding: 10px 18px;
+  font-size: 13px;
+}
+
+html[data-button-size="md"] .btn {
+  padding: 12px 24px;
+  font-size: 14px;
+}
+
+html[data-button-size="lg"] .btn {
+  padding: 14px 28px;
+  font-size: 15px;
+}
+
+.btn-primary {
+  background: var(--accent-color);
+  color: white;
+}
+
+.btn-primary:hover {
+  filter: brightness(0.95);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px var(--shadow-color);
+}
+
+.btn-secondary {
+  background: var(--card-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--line-color);
+}
+
+.btn-secondary:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 12px;
+}
+
+.btn-lg {
+  padding: 14px 28px;
+  font-size: 16px;
+}
+
+/* Form Styles */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  padding: 10px 14px;
+  border: 1px solid var(--line-color);
+  border-radius: var(--radius-input);
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  background: color-mix(in srgb, var(--soft-surface) 92%, transparent);
+  color: var(--text-primary);
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-textarea {
+  min-height: 100px;
+  resize: vertical;
+}

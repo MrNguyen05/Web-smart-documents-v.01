@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduDoc - Thư Viện Tài Liệu Thông Minh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+        
+        * { font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body { background-color: #f4f7fe; color: #1b254b; }
+        
+        .sidebar {
+            width: 85px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .sidebar:hover {
+            width: 260px;
+            box-shadow: 20px 0 40px rgba(0,0,0,0.03);
+        }
+        .nav-label {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            margin-left: 16px;
+            font-weight: 700;
+        }
+        .sidebar:hover .nav-label { opacity: 1; }
+
+        .glass-card {
+            background: white;
+            border-radius: 24px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 30px -10px rgba(0, 0, 0, 0.08);
+            border-color: #3b82f6;
+        }
+
+        .active-tab {
+            color: #3b82f6;
+            background: #f0f7ff;
+            border-right: 4px solid #3b82f6;
+        }
+
+        .screen {
+            display: none;
+            animation: slideUp 0.4s ease;
+        }
+        .screen.active { display: block; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sub-tab.active {
+            color: #3b82f6;
+            border-bottom: 3px solid #3b82f6;
+        }
+
+        .dropdown-menu {
+            display: none;
+            animation: fadeIn 0.2s ease-out;
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #chatbot-window {
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar h-screen bg-white border-r border-gray-100 flex flex-col z-50">
+        <div class="p-6 flex items-center mb-8">
+            <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-200">
+                <i class="fas fa-book-open text-lg"></i>
+            </div>
+            <span class="nav-label text-xl font-black tracking-tight ml-2">EduDoc</span>
+        </div>
+
+        <nav class="flex-1 px-3 space-y-2">
+            <button onclick="switchPage('home', this)" class="active-tab w-full flex items-center p-4 rounded-xl text-gray-400 hover:text-blue-500 transition-all">
+                <i class="fas fa-th-large text-lg min-w-[24px] text-center"></i>
+                <span class="nav-label">Bảng điều khiển</span>
+            </button>
+            <button onclick="switchPage('archive', this)" class="w-full flex items-center p-4 rounded-xl text-gray-400 hover:text-blue-500 transition-all">
+                <i class="fas fa-folder text-lg min-w-[24px] text-center"></i>
+                <span class="nav-label">Kho tài liệu</span>
+            </button>
+            <button onclick="switchPage('upload', this)" class="w-full flex items-center p-4 rounded-xl text-gray-400 hover:text-blue-500 transition-all">
+                <i class="fas fa-cloud-upload-alt text-lg min-w-[24px] text-center"></i>
+                <span class="nav-label">Tải lên mới</span>
+            </button>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <!-- HEADER -->
+        <header class="h-24 px-10 flex items-center justify-between sticky top-0 bg-[#f4f7fe]/80 backdrop-blur-md z-40">
+            <div class="flex flex-col">
+                <p class="text-xs font-black text-gray-400 uppercase tracking-widest">Chào mừng quay lại,</p>
+                <h1 id="page-title" class="text-2xl font-black text-[#1b254b]">Bảng điều khiển</h1>
+            </div>
+
+            <div class="flex items-center gap-4 bg-white p-2 rounded-[30px] shadow-sm border border-white">
+                <!-- SEARCH -->
+                <div class="flex items-center px-5 py-2.5 w-64 md:w-80 bg-[#f4f7fe] rounded-[25px]">
+                    <i class="fas fa-search text-gray-400 mr-3"></i>
+                    <input type="text" id="main-search" placeholder="Tìm tài liệu học tập..." class="bg-transparent border-none outline-none text-sm w-full font-medium">
+                </div>
+
+                <!-- NOTIFICATION -->
+                <div class="relative">
+                    <button onclick="toggleDropdown(event, 'notification-dropdown')" class="relative w-10 h-10 flex items-center justify-center rounded-2xl text-gray-400 hover:bg-gray-50 hover:text-blue-500 transition">
+                        <i class="far fa-bell text-xl"></i>
+                        <span id="notif-dot" class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                    </button>
+
+                    <div id="notification-dropdown" class="dropdown-menu absolute right-0 mt-4 w-80 bg-white rounded-3xl border border-gray-100 z-[60] overflow-hidden">
+                        <div class="p-4 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
+                            <span class="font-black text-sm">Bình luận từ file của tôi</span>
+                            <span class="text-[10px] bg-blue-100 text-blue-500 px-2 py-0.5 rounded-full font-black">2 mới</span>
+                        </div>
+                        <div id="notif-content" class="max-h-80 overflow-y-auto custom-scroll"></div>
+                        <div class="p-3 text-center bg-gray-50 border-t border-gray-100">
+                            <button class="text-[11px] font-black text-blue-500 hover:underline uppercase tracking-tight">Đánh dấu đã đọc tất cả</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- USER MENU -->
+                <div class="relative">
+                    <div onclick="toggleDropdown(event, 'user-dropdown')" class="w-11 h-11 rounded-2xl overflow-hidden border-2 border-blue-100 cursor-pointer shadow-sm hover:scale-105 transition-transform bg-blue-500 text-white flex items-center justify-center font-black text-sm">
+                        S
+                    </div>
+
+                    <div id="user-dropdown" class="dropdown-menu absolute right-0 mt-4 w-64 bg-white rounded-3xl border border-gray-100 z-[60] overflow-hidden">
+                        <div class="p-5 border-b border-gray-50 bg-blue-50/30">
+                            <p class="text-xs font-black text-blue-500 uppercase mb-1">Thông tin cá nhân</p>
+                            <p class="font-black text-[#1b254b]">Sinh Viên Ưu Tú</p>
+                            <p class="text-[11px] text-gray-400 italic">sinhvien@edudoc.vn</p>
+                        </div>
+                        <div class="p-2">
+                            <button class="w-full text-left px-4 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-blue-500 rounded-xl transition-all flex items-center gap-3">
+                                <i class="fas fa-user-circle text-gray-400"></i> Cài đặt tài khoản
+                            </button>
+                            <button class="w-full text-left px-4 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-blue-500 rounded-xl transition-all flex items-center gap-3">
+                                <i class="fas fa-palette text-gray-400"></i> Tùy chọn giao diện
+                            </button>
+                            <div class="h-[1px] bg-gray-50 my-2 mx-4"></div>
+                            <button class="w-full text-left px-4 py-3 text-sm font-black text-red-500 hover:bg-red-50 rounded-xl transition-all flex items-center gap-3">
+                                <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGES CONTENT -->
+        <div class="flex-1 overflow-y-auto p-10 space-y-10 custom-scroll">
+            <!-- DASHBOARD PAGE -->
+            <div id="screen-home" class="screen active space-y-10">
+                <!-- FILTERS -->
+                <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="glass-card p-6 flex flex-col gap-4">
+                        <span class="text-xs font-black text-blue-500 uppercase tracking-widest">Loại file</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button class="bg-blue-500 text-white px-4 py-2 rounded-xl text-xs font-black hover:bg-blue-600 transition">Tất cả</button>
+                            <button class="bg-white border border-gray-100 px-4 py-2 rounded-xl text-xs font-black hover:bg-gray-50 transition">PDF</button>
+                            <button class="bg-white border border-gray-100 px-4 py-2 rounded-xl text-xs font-black hover:bg-gray-50 transition">Word</button>
+                            <button class="bg-white border border-gray-100 px-4 py-2 rounded-xl text-xs font-black hover:bg-gray-50 transition">Excel</button>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6 flex flex-col gap-4 lg:col-span-2">
+                        <span class="text-xs font-black text-blue-500 uppercase tracking-widest">Lọc nhanh</span>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <select class="bg-[#f4f7fe] border-none px-4 py-2 rounded-xl text-xs font-black outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                                <option>Cấp học</option>
+                                <option>THPT</option>
+                                <option>Đại học</option>
+                            </select>
+                            <select class="bg-[#f4f7fe] border-none px-4 py-2 rounded-xl text-xs font-black outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                                <option>Môn học</option>
+                                <option>Lập trình</option>
+                                <option>Toán học</option>
+                            </select>
+                            <button class="bg-blue-500 text-white font-black text-xs rounded-xl hover:bg-blue-600 transition">Áp dụng</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- FEATURED DOCUMENTS -->
+                <section class="space-y-6">
+                    <h3 class="text-xl font-black flex items-center gap-2">
+                        <i class="fas fa-fire text-orange-500"></i> Tài liệu tiêu biểu
+                    </h3>
+                    <div id="featured-docs" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+                </section>
+            </div>
+
+            <!-- ARCHIVE PAGE -->
+            <div id="screen-archive" class="screen space-y-8">
+                <!-- FILTERS -->
+                <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="glass-card p-6 flex flex-col gap-4">
+                        <span class="text-xs font-black text-blue-500 uppercase tracking-widest">Loại file trong kho</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button class="bg-blue-500 text-white px-4 py-2 rounded-xl text-xs font-black hover:bg-blue-600">Tất cả</button>
+                            <button class="bg-white border border-gray-100 px-4 py-2 rounded-xl text-xs font-black hover:bg-gray-50">PDF</button>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6 flex flex-col gap-4 lg:col-span-2">
+                        <span class="text-xs font-black text-blue-500 uppercase tracking-widest">Tìm theo môn học</span>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <select class="bg-[#f4f7fe] border-none px-4 py-2 rounded-xl text-xs font-black outline-none focus:ring-2 focus:ring-blue-500">
+                                <option>Lập trình</option>
+                                <option>Toán học</option>
+                            </select>
+                            <select class="bg-[#f4f7fe] border-none px-4 py-2 rounded-xl text-xs font-black outline-none focus:ring-2 focus:ring-blue-500">
+                                <option>Mới nhất</option>
+                                <option>Cũ nhất</option>
+                            </select>
+                            <button class="bg-blue-500 text-white font-black text-xs rounded-xl hover:bg-blue-600">Lọc kho</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TABS -->
+                <div class="flex items-center border-b border-gray-200">
+                    <button onclick="switchArchiveTab('downloaded', this)" class="sub-tab active px-8 py-4 font-black text-sm transition-all text-blue-500">File đã tải về</button>
+                    <button onclick="switchArchiveTab('uploaded', this)" class="sub-tab px-8 py-4 font-black text-sm text-gray-400 transition-all">File đã đăng</button>
+                </div>
+
+                <!-- ARCHIVE CONTENT -->
+                <div id="archive-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            </div>
+
+            <!-- UPLOAD PAGE -->
+            <div id="screen-upload" class="screen">
+                <div class="glass-card p-20 border-2 border-dashed border-blue-200 flex flex-col items-center justify-center space-y-6">
+                    <div class="w-20 h-20 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center">
+                        <i class="fas fa-cloud-upload-alt text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-black">Sẵn sàng chia sẻ tài liệu?</h2>
+                    <button class="bg-blue-500 text-white px-10 py-4 rounded-2xl font-black hover:bg-blue-600 transition">Chọn file ngay</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- CHATBOT -->
+    <div class="fixed bottom-8 right-8 z-[100] flex flex-col items-end">
+        <div id="chatbot-window" class="w-80 h-[480px] bg-white rounded-[32px] shadow-2xl border border-gray-100 flex flex-col mb-4 overflow-hidden">
+            <div class="p-5 bg-blue-500 text-white flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-robot text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-black leading-none">EduDoc AI</p>
+                        <p class="text-[10px] text-blue-100 mt-1">Đang trực tuyến</p>
+                    </div>
+                </div>
+                <button onclick="toggleChatbot()" class="text-white/80 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div id="chat-messages" class="flex-1 p-5 overflow-y-auto custom-scroll space-y-4 bg-gray-50/50">
+                <div class="bg-white p-3 rounded-2xl rounded-tl-none border border-gray-100 text-xs shadow-sm max-w-[85%]">
+                    Chào bạn! Mình có thể giúp gì cho việc học tập của bạn hôm nay?
+                </div>
+            </div>
+
+            <div class="p-4 bg-white border-t border-gray-100 flex gap-2">
+                <input type="text" id="chat-input" placeholder="Hỏi EduDoc AI..." class="flex-1 bg-gray-100 border-none px-4 py-2 rounded-xl text-xs outline-none focus:ring-1 focus:ring-blue-500 transition">
+                <button onclick="sendMessage()" class="w-9 h-9 bg-blue-500 text-white rounded-xl flex items-center justify-center shadow-lg shadow-blue-200 hover:bg-blue-600 transition">
+                    <i class="fas fa-paper-plane text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <button onclick="toggleChatbot()" class="w-14 h-14 bg-blue-500 text-white rounded-2xl shadow-xl shadow-blue-200 flex items-center justify-center hover:scale-110 active:scale-95 transition-all">
+            <i class="fas fa-comment-dots text-2xl"></i>
+        </button>
+    </div>
+
+    <script>
+        const documents = [{
+            id: 1,
+            title: "Kế hoạch Marketing 2026",
+            type: "SLIDE",
+            school: "Đại học Kinh Tế",
+            level: "Năm 3",
+            views: "1.2k",
+            downloads: "450",
+            icon: "fas fa-file-powerpoint"
+        }];
+
+        const notifications = [
+            {
+                author: "Hoàng Anh",
+                docTitle: "Giải thuật cấu trúc dữ liệu",
+                content: "File này hay quá, bạn có thêm phần bài tập không?",
+                time: "5 phút trước"
+            },
+            {
+                author: "Linh Trần",
+                docTitle: "Bài tập Java cơ bản",
+                content: "Lỗi ở dòng 15 là sao thế bạn?",
+                time: "2 giờ trước"
+            }
+        ];
+
+        function renderNotifications() {
+            const content = document.getElementById('notif-content');
+            content.innerHTML = notifications.map(n => `
+                <div class="p-4 hover:bg-blue-50/50 cursor-pointer transition border-b border-gray-50">
+                    <div class="flex gap-3">
+                        <img src="https://ui-avatars.com/api/?name=${n.author}&background=3b82f6&color=fff" class="w-8 h-8 rounded-full">
+                        <div class="flex flex-col">
+                            <p class="text-[11px] text-gray-500"><span class="font-black text-gray-800 text-xs">${n.author}</span> đã bình luận file của bạn</p>
+                            <p class="text-[11px] text-blue-600 font-black italic mt-0.5">"${n.docTitle}"</p>
+                            <p class="text-[11px] text-gray-700 mt-1 line-clamp-2">"${n.content}"</p>
+                            <p class="text-[9px] text-gray-400 mt-1 uppercase font-black">${n.time}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderFeaturedDocs() {
+            const container = document.getElementById('featured-docs');
+            container.innerHTML = documents.map(doc => `
+                <div class="glass-card p-6 group cursor-pointer hover:shadow-lg transition">
+                    <div class="h-44 bg-blue-50 rounded-[20px] mb-5 flex items-center justify-center relative overflow-hidden">
+                        <i class="${doc.icon} text-6xl text-orange-400 opacity-20"></i>
+                        <span class="absolute top-4 right-4 bg-white/90 px-3 py-1 rounded-full text-[10px] font-black text-orange-600">${doc.type}</span>
+                    </div>
+                    <h4 class="font-black text-lg line-clamp-1">${doc.title}</h4>
+                    <p class="text-[11px] text-gray-400 mt-1 italic">${doc.school} • ${doc.level}</p>
+                    <div class="flex items-center justify-between mt-6 pt-4 border-t border-gray-50">
+                        <div class="flex items-center gap-4 text-gray-400 text-[11px] font-black">
+                            <span><i class="far fa-eye mr-1.5 text-blue-500"></i> ${doc.views}</span>
+                            <span><i class="fas fa-download mr-1.5 text-green-500"></i> ${doc.downloads}</span>
+                        </div>
+                        <button class="w-9 h-9 bg-blue-600 text-white rounded-xl flex items-center justify-center hover:bg-blue-700 transition">
+                            <i class="fas fa-download text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderArchiveContent(type = 'downloaded') {
+            const container = document.getElementById('archive-content');
+            if (type === 'downloaded') {
+                container.innerHTML = `
+                    <div class="glass-card p-6">
+                        <div class="h-32 bg-orange-50 rounded-2xl mb-4 flex items-center justify-center">
+                            <i class="fas fa-file-pdf text-4xl text-orange-400"></i>
+                        </div>
+                        <h4 class="font-black text-md">Giải thuật cấu trúc dữ liệu</h4>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="text-[10px] text-gray-400 font-black uppercase">Môn: Lập trình</span>
+                            <button class="text-red-500 text-sm hover:text-red-600 transition">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="glass-card p-6">
+                        <div class="h-32 bg-blue-50 rounded-2xl mb-4 flex items-center justify-center">
+                            <i class="fas fa-file-word text-4xl text-blue-400"></i>
+                        </div>
+                        <h4 class="font-black text-md">Bài tập Java cơ bản</h4>
+                        <div class="flex justify-between items-center mt-4 text-[10px] font-black text-gray-400">
+                            <span>Vừa đăng</span>
+                            <span class="text-green-500">Đã duyệt</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function switchPage(pageId, element) {
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active-tab'));
+            element.classList.add('active-tab');
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + pageId).classList.add('active');
+
+            const titles = {
+                'home': 'Bảng điều khiển',
+                'archive': 'Kho tài liệu',
+                'upload': 'Tải lên tài liệu'
+            };
+            document.getElementById('page-title').textContent = titles[pageId];
+            document.getElementById('main-search').placeholder = pageId === 'archive' ? "Tìm trong kho của bạn..." : "Tìm tài liệu học tập...";
+        }
+
+        function switchArchiveTab(tabType, element) {
+            document.querySelectorAll('.sub-tab').forEach(tab => {
+                tab.classList.remove('active', 'text-blue-600');
+                tab.classList.add('text-gray-400');
+            });
+            element.classList.add('active', 'text-blue-600');
+            element.classList.remove('text-gray-400');
+            renderArchiveContent(tabType);
+        }
+
+        function toggleDropdown(event, id) {
+            event.stopPropagation();
+            const target = document.getElementById(id);
+            const isVisible = target.style.display === 'block';
+
+            document.querySelectorAll('.dropdown-menu').forEach(d => d.style.display = 'none');
+            target.style.display = isVisible ? 'none' : 'block';
+
+            if (id === 'notification-dropdown') {
+                document.getElementById('notif-dot').style.display = 'none';
+            }
+        }
+
+        function toggleChatbot() {
+            const chat = document.getElementById('chatbot-window');
+            const isVisible = chat.style.display === 'flex';
+            chat.style.display = isVisible ? 'none' : 'flex';
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addChatMessage('user', message);
+            input.value = '';
+
+            setTimeout(() => {
+                const response = generateResponse(message);
+                addChatMessage('bot', response);
+            }, 500);
+        }
+
+        function addChatMessage(role, content) {
+            const container = document.getElementById('chat-messages');
+            const messageEl = document.createElement('div');
+            messageEl.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+            messageEl.innerHTML = `
+                <div class="max-w-[85%] p-3 rounded-2xl ${
+                    role === 'user'
+                    ? 'bg-blue-600 text-white rounded-br-none'
+                    : 'bg-white border border-gray-100 text-slate-900 rounded-tl-none'
+                } text-xs shadow-sm">
+                    ${content}
+                </div>
+            `;
+            container.appendChild(messageEl);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function generateResponse(msg) {
+            const lower = msg.toLowerCase();
+            if (lower.includes('đăng'))
+                return 'Bạn có thể vào mục "Tải lên mới" để đăng tài liệu mới. Chúc bạn chia sẻ thành công!';
+            if (lower.includes('tìm'))
+                return 'Hãy dùng thanh tìm kiếm hoặc vào "Kho tài liệu" để tìm kiếm tài liệu bạn cần.';
+            if (lower.includes('tài liệu'))
+                return 'Chúng tôi có rất nhiều tài liệu hay. Bạn có thể duyệt qua "Bảng điều khiển" hoặc "Kho tài liệu".';
+            return 'Cảm ơn câu hỏi của bạn! Tôi sẵn lòng giúp. 😊';
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.closest('.dropdown-menu') && !event.target.closest('button')) {
+                document.querySelectorAll('.dropdown-menu').forEach(d => d.style.display = 'none');
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNotifications();
+            renderFeaturedDocs();
+            renderArchiveContent();
+            document.getElementById('chat-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+        });
+    </script>
+</body>
+</html>
